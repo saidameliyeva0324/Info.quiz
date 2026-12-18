@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>InfoQuiz Pro Ultra — 4 Fasl & 50 Tagacha Qurilma</title>
+<style>
+  :root {
+    --bg-grad: radial-gradient(circle at 20% 10%, #1e1b4b 0%, #090d16 55%, #020617 100%);
+    --bg-card: rgba(15, 23, 42, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --amber: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+
+  /* 4 FASL MAVZULARI */
+  body[data-season="winter"] {
+    --bg-grad: radial-gradient(circle at 50% 0%, #0c4a6e 0%, #091326 55%, #020617 100%);
+    --accent: #38bdf8;
+    --accent-2: #7dd3fc;
+  }
+  body[data-season="spring"] {
+    --bg-grad: radial-gradient(circle at 30% 10%, #4c0519 0%, #132a1c 55%, #05140d 100%);
+    --accent: #f472b6;
+    --accent-2: #34d399;
+  }
+  body[data-season="summer"] {
+    --bg-grad: radial-gradient(circle at 80% 10%, #78350f 0%, #064e3b 55%, #022c22 100%);
+    --accent: #fbbf24;
+    --accent-2: #10b981;
+  }
+  body[data-season="autumn"] {
+    --bg-grad: radial-gradient(circle at 25% 10%, #7c2d12 0%, #271208 55%, #0c0604 100%);
+    --accent: #fb923c;
+    --accent-2: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg-grad);
+    color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+    overflow-x: hidden; transition: background 0.6s ease; position: relative;
+  }
+
+  #season-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 95; }
+
+  .ground-decor {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 120px;
+    pointer-events: none; z-index: 2; overflow: hidden;
+  }
+  .snow-hills {
+    position: absolute; bottom: -18px; left: -5%; width: 110%; height: 64px;
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 65%, #94a3b8 100%);
+    border-radius: 50% 50% 0 0 / 35px 35px 0 0;
+    box-shadow: 0 -8px 25px rgba(255, 255, 255, 0.25);
+    transition: background 0.6s ease;
+  }
+  body[data-season="spring"] .snow-hills { background: linear-gradient(180deg, #22c55e 0%, #15803d 70%, #052e16 100%); }
+  body[data-season="summer"] .snow-hills { background: linear-gradient(180deg, #10b981 0%, #047857 70%, #064e3b 100%); }
+  body[data-season="autumn"] .snow-hills { background: linear-gradient(180deg, #d97706 0%, #92400e 70%, #451a03 100%); }
+
+  .trees-row {
+    position: absolute; bottom: 24px; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: flex-end; padding: 0 22px;
+  }
+  .tree-cluster { display: flex; align-items: flex-end; gap: 10px; }
+  .fir-tree { font-size: 3rem; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.55)); animation: sway 4s ease-in-out infinite; }
+  .fir-tree.small { font-size: 2.2rem; animation-delay: 0.8s; }
+  .snowman-fig { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.5)); }
+  .ground-flakes {
+    position: absolute; bottom: 6px; left: 0; right: 0;
+    display: flex; justify-content: space-around; font-size: 1.3rem; opacity: 0.9;
+  }
+  @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+  header {
+    background: rgba(6, 9, 19, 0.86); backdrop-filter: blur(16px);
+    padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 50;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .logo {
+    font-size: 1.45rem; font-weight: 900; letter-spacing: -0.3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), #ffffff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .season-switcher {
+    display: flex; gap: 5px; background: rgba(15, 23, 42, 0.88);
+    padding: 4px; border-radius: 12px; border: 1px solid var(--glass-border);
+  }
+  .season-btn {
+    background: transparent; border: none; color: var(--muted); padding: 6px 10px;
+    border-radius: 9px; cursor: pointer; font-size: 0.83rem; font-weight: 700; transition: 0.2s;
+  }
+  .season-btn.active { background: rgba(255, 255, 255, 0.16); color: white; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+  .nav-btns button {
+    background: rgba(30, 41, 59, 0.88); color: var(--text); border: 1px solid var(--glass-border);
+    padding: 8px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; margin-left: 5px; transition: 0.2s;
+  }
+  .nav-btns button:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+  main {
+    flex: 1; max-width: 1140px; width: 100%; margin: 0 auto;
+    padding: 18px 16px 130px; display: flex; flex-direction: column; justify-content: center;
+    position: relative; z-index: 10;
+  }
+  .screen { display: none; animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .screen.active { display: block; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--bg-card); backdrop-filter: blur(20px); border-radius: 24px; padding: 26px;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.58); border: 1px solid var(--glass-border);
+  }
+  h1, h2, h3 { margin-bottom: 10px; }
+  p.sub { color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+
+  .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 12px; }
+  .role-card {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.65));
+    border: 1px solid var(--glass-border); border-radius: 20px; padding: 28px 20px;
+    text-align: center; cursor: pointer; transition: all 0.25s ease;
+  }
+  .role-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 14px 32px rgba(56, 189, 248, 0.22); }
+  .role-icon { font-size: 3.3rem; margin-bottom: 10px; }
+
+  .btn {
+    background: linear-gradient(135deg, #4f46e5, #0284c7); color: white; border: none;
+    padding: 12px 22px; border-radius: 13px; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: 0.2s; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.38);
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn-success { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 16px rgba(16, 185, 129, 0.38); }
+  .btn-danger { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+  .btn-outline { background: rgba(15, 23, 42, 0.7); border: 1px solid #475569; color: var(--text); box-shadow: none; }
+
+  input, select {
+    width: 100%; padding: 12px 14px; border-radius: 13px; border: 1px solid #334155;
+    background: rgba(9, 13, 22, 0.88); color: white; font-size: 1rem; margin-bottom: 14px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+
+  .pin-banner {
+    background: linear-gradient(135deg, #1e1b4b, #1d4ed8, #0284c7);
+    padding: 22px; border-radius: 20px; text-align: center; margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.24); box-shadow: inset 0 0 30px rgba(255,255,255,0.08);
+  }
+  .pin-code { font-size: 3.4rem; font-weight: 900; letter-spacing: 12px; margin: 6px 0; text-shadow: 0 4px 18px rgba(0,0,0,0.4); }
+
+  .players-lobby {
+    display: flex; flex-wrap: wrap; gap: 10px; min-height: 100px; max-height: 280px; overflow-y: auto;
+    background: rgba(9, 13, 22, 0.76); padding: 14px; border-radius: 16px;
+    border: 1px dashed #475569; margin-bottom: 16px;
+  }
+  .player-chip {
+    background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid var(--accent);
+    padding: 7px 14px; border-radius: 999px; display: flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 0.98rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  /* CHIROYLI AVATAR TANLASH GRIDI */
+  .avatar-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px;
+  }
+  .avatar-opt {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; border-radius: 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid rgba(255,255,255,0.12);
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.9));
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .avatar-opt:hover { transform: scale(1.08); border-color: var(--accent); }
+  .avatar-opt.selected {
+    border-color: #38bdf8;
+    background: linear-gradient(145deg, #1d4ed8, #0ea5e9);
+    transform: scale(1.12);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.55);
+  }
+
+  .stage-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(90deg, #4f46e5, #06b6d4);
+    padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+  }
+  .badge-pill {
+    background: rgba(15, 23, 42, 0.92); border: 1px solid #334155;
+    padding: 6px 12px; border-radius: 10px; font-size: 0.88rem; color: var(--accent); font-weight: 700;
+  }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .timer-circle {
+    width: 74px; height: 74px; border-radius: 50%;
+    background: radial-gradient(circle, #2563eb, #1e1b4b); border: 4px solid var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 1.95rem; font-weight: 900;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+  }
+  .timer-circle.urgent {
+    background: radial-gradient(circle, #dc2626, #450a0a); border-color: #fca5a5;
+    animation: pulse 0.55s infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.09); } }
+
+  .question-box {
+    background: rgba(9, 13, 22, 0.9); padding: 26px; border-radius: 20px; font-size: 1.5rem;
+    font-weight: 800; text-align: center; margin-bottom: 20px; border: 1px solid #334155;
+    line-height: 1.4;
+  }
+  .options-monitor { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .options-monitor { grid-template-columns: 1fr; } }
+
+  /* YANGI YURAK SHAKLLARI UCHUN DIZAYN: 💙 🤍 ❤️ 🖤 */
+  .opt-card {
+    padding: 18px 20px; border-radius: 18px; font-size: 1.2rem; font-weight: 700;
+    display: flex; align-items: center; gap: 14px; border: 2px solid transparent; transition: 0.25s;
+  }
+  .opt-A { background: rgba(23, 37, 84, 0.92); border-color: #3b82f6; } /* 💙 */
+  .opt-B { background: rgba(30, 41, 59, 0.92); border-color: #e2e8f0; } /* 🤍 */
+  .opt-C { background: rgba(69, 10, 10, 0.92); border-color: #ef4444; } /* ❤️ */
+  .opt-D { background: rgba(9, 13, 22, 0.96); border-color: #64748b; } /* 🖤 */
+
+  .opt-card.correct-highlight {
+    background: linear-gradient(135deg, #065f46, #047857) !important;
+    border-color: #34d399 !important; box-shadow: 0 0 28px rgba(16, 185, 129, 0.55);
+  }
+  .opt-card.dimmed { opacity: 0.3; }
+  .shape-badge { font-size: 2.1rem; }
+
+  .keypad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; height: 52vh; min-height: 280px; }
+  .key-btn {
+    border-radius: 22px; border: 3px solid rgba(255,255,255,0.22); font-size: 4.5rem;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.1s, filter 0.15s; user-select: none; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+  .key-btn:active { transform: scale(0.93); filter: brightness(1.2); }
+  .key-A { background: linear-gradient(145deg, #2563eb, #1e3a8a); } /* 💙 */
+  .key-B { background: linear-gradient(145deg, #f8fafc, #94a3b8); } /* 🤍 */
+  .key-C { background: linear-gradient(145deg, #ef4444, #991b1b); } /* ❤️ */
+  .key-D { background: linear-gradient(145deg, #334155, #020617); } /* 🖤 */
+
+  /* Top-3 Podium */
+  .podium-wrap {
+    display: flex; justify-content: center; align-items: flex-end; gap: 14px;
+    margin: 22px 0 18px; padding: 14px 8px 0;
+  }
+  .podium-col { flex: 1; max-width: 220px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .podium-avatar { font-size: 3.3rem; margin-bottom: 6px; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .podium-name { font-weight: 800; font-size: 1.08rem; margin-bottom: 4px; }
+  .podium-score { font-size: 0.96rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+  .podium-block {
+    width: 100%; border-radius: 16px 16px 6px 6px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-weight: 900; font-size: 1.85rem;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .podium-1 { height: 150px; background: linear-gradient(180deg, #f59e0b, #b45309); }
+  .podium-2 { height: 115px; background: linear-gradient(180deg, #94a3b8, #475569); }
+  .podium-3 { height: 88px; background: linear-gradient(180deg, #d97706, #78350f); }
+
+  .rank-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; max-height: 360px; overflow-y: auto; }
+  .rank-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(9, 13, 22, 0.86); padding: 12px 18px; border-radius: 14px; border: 1px solid #334155;
+  }
+  .rank-item.top1 { border-color: #f59e0b; background: linear-gradient(90deg, rgba(120, 53, 15, 0.55), rgba(9, 13, 22, 0.9)); }
+  .rank-item.top2 { border-color: #94a3b8; }
+  .rank-item.top3 { border-color: #d97706; }
+
+  .note-box {
+    background: rgba(9, 13, 22, 0.8); border-left: 4px solid var(--accent);
+    padding: 12px 16px; border-radius: 10px; font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; line-height: 1.45;
+  }
+  .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+  .admin-table th, .admin-table td { border: 1px solid #334155; padding: 9px; text-align: left; }
+  .admin-table th { background: rgba(9, 13, 22, 0.92); }
+</style>
+</head>
+<body data-season="winter">
+
+<canvas id="season-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="ground-decor" id="ground-decor">
+  <div class="trees-row" id="trees-row"></div>
+  <div class="snow-hills"></div>
+  <div class="ground-flakes" id="ground-flakes"></div>
+</div>
+
+<header>
+  <div class="logo">💎 InfoQuiz Pro Ultra</div>
+  <div class="season-switcher" title="Fasl muhitini tanlang">
+    <button class="season-btn active" data-s="winter" onclick="setSeason('winter')">❄️ Qish</button>
+    <button class="season-btn" data-s="spring" onclick="setSeason('spring')">🌸 Bahor</button>
+    <button class="season-btn" data-s="summer" onclick="setSeason('summer')">☀️ Yoz</button>
+    <button class="season-btn" data-s="autumn" onclick="setSeason('autumn')">🍂 Kuz</button>
+  </div>
+  <div class="nav-btns">
+    <button onclick="goHome()">🏠 Bosh sahifa</button>
+    <button id="header-admin-btn" style="display:none;" onclick="openAdminModal()">🔐 Admin</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. BOSH SAHIFA -->
+  <section id="screen-home" class="screen active">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h1>3 Bosqichli Informatika Viktorinasi</h1>
+        <span class="stage-pill">50 tagacha telefon • 25 sek • 💙🤍❤️🖤</span>
+      </div>
+      <p class="sub">Katta ekranda (Monitor) savollar chiqadi, o'quvchilar esa telefonlaridan <b>💙 🤍 ❤️ 🖤</b> yurak tugmalarini bosib bellashadilar. Barcha ma'lumotlar <b>RAM va Doimiy xotirada</b> saqlanadi — sahifa yangilansa ham hech narsa o'chib ketmaydi!</p>
+
+      <div class="note-box">
+        🚀 <b>Kuchli Tarmoq (HTTP Cloud Sync — PeerJS bloklanishisiz):</b> 4G/Beeline/Wi-Fi tarmoqlarida ham 50 tagacha telefon bitta 4 xonali PIN kod orqali muammosiz ulanadi. Barcha natijalar va xona holati <code>localStorage</code> + <code>RAM</code> xotirada himoyalangan.
+      </div>
+
+      <div class="role-grid">
+        <div class="role-card" onclick="openHostAuthModal()">
+          <div class="role-icon">🖥️</div>
+          <h2>Monitor (Rahbar)</h2>
+          <p class="sub">Xona parolini ochish, 50 tagacha qurilmani qabul qilish va reytingni boshqarish</p>
+          <button class="btn">Monitorni ochish</button>
+        </div>
+        <div class="role-card" onclick="initStudentJoin()">
+          <div class="role-icon">📱</div>
+          <h2>O'quvchi (Telefon)</h2>
+          <p class="sub">Parol, nikname va chiroyli avatar tanlab o'yinga kirish</p>
+          <button class="btn btn-success">O'yinchi sifatida kirish</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MONITOR: LOBBI -->
+  <section id="screen-host-lobby" class="screen">
+    <div class="card">
+      <div class="pin-banner">
+        <div style="font-weight:700; letter-spacing:1px; opacity:0.9;">XONAGA KIRISH PAROLI (PIN)</div>
+        <div class="pin-code" id="host-pin-display">----</div>
+        <div>O'quvchilar telefonlarida ushbu parolni kiritib kirishlari kerak</div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+        <h3>Ulangan o'quvchilar: <span id="player-count-badge" class="badge-pill">0 / 50</span></h3>
+        <span id="net-sync-badge" class="badge-pill" style="color:#34d399;">✅ RAM + Bulutli xona tayyor</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="font-size:0.9rem; color:var(--muted);">Maksimal:</label>
+          <select id="max-players-select" style="width:auto; margin:0; padding:7px 12px;" onchange="updateMaxPlayers()">
+            <option value="10">10 ta telefon</option>
+            <option value="20">20 ta telefon</option>
+            <option value="30">30 ta telefon</option>
+            <option value="50" selected>50 ta telefon (Maksimal)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="players-lobby" id="host-players-list">
+        <span style="color:var(--muted);">O'quvchilar parol terib kirishi kutilmoqda...</span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-outline" onclick="regenerateRoomPin()">🔄 Yangi xona (PIN)</button>
+        <button class="btn btn-success" onclick="startQuizGame()">▶️ 1-Bosqichni boshlash</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MONITOR: SAVOL EKRANI -->
+  <section id="screen-host-question" class="screen">
+    <div class="card">
+      <div class="top-bar">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="stage-pill" id="host-stage-badge">1-BOSQICH</span>
+          <span class="badge-pill" id="q-progress">Savol 1 / 10</span>
+        </div>
+        <div class="timer-circle" id="host-timer">25</div>
+        <span class="badge-pill" id="answered-counter">Javob berdi: 0 / 0</span>
+      </div>
+
+      <div class="question-box" id="host-q-text">Savol matni...</div>
+
+      <div class="options-monitor">
+        <div class="opt-card opt-A" id="mon-opt-0"><span class="shape-badge">💙</span> <span>A variant</span></div>
+        <div class="opt-card opt-B" id="mon-opt-1"><span class="shape-badge">🤍</span> <span>B variant</span></div>
+        <div class="opt-card opt-C" id="mon-opt-2"><span class="shape-badge">❤️</span> <span>C variant</span></div>
+        <div class="opt-card opt-D" id="mon-opt-3"><span class="shape-badge">🖤</span> <span>D variant</span></div>
+      </div>
+
+      <div style="margin-top:20px; text-align:right;" id="host-question-actions"></div>
+    </div>
+  </section>
+
+  <!-- 4. MONITOR: REYTING VA TOP-3 SHOHSUPA -->
+  <section id="screen-host-leaderboard" class="screen">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 id="leaderboard-title">📊 Jonli Reyting Jadvali</h2>
+        <span class="stage-pill" id="lb-stage-badge">1-Bosqich</span>
+      </div>
+      <p class="sub" id="leaderboard-sub">Keyingi savolga rahbar o'tkazadi.</p>
+
+      <div id="final-podium-container" style="display:none;"></div>
+      <div class="rank-list" id="host-rank-list"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:16px;" id="leaderboard-actions"></div>
+    </div>
+  </section>
+
+  <!-- 5. O'QUVCHI: KIRISH -->
+  <section id="screen-student-join" class="screen">
+    <div class="card" style="max-width:480px; margin:0 auto;">
+      <h2>📱 Bellashuvga qo'shilish</h2>
+      <label>Xona paroli (Monitor ekranidagi kod):</label>
+      <input type="tel" id="join-pin" placeholder="Masalan: 4821" maxlength="6" autocomplete="off">
+
+      <label>Nikname (Ismingiz):</label>
+      <input type="text" id="join-nickname" placeholder="Ismingizni yozing..." maxlength="18">
+
+      <label>Chiroyli avatar tanlang:</label>
+      <div class="avatar-grid" id="avatar-selector"></div>
+
+      <div id="join-sync-status" style="font-size:0.9rem; color:var(--accent); margin-bottom:12px; min-height:20px; font-weight:600;"></div>
+      <button class="btn btn-success" style="width:100%;" onclick="submitStudentJoin()">🚀 O'yinga kirish</button>
+    </div>
+  </section>
+
+  <!-- 6. O'QUVCHI: JAVOB TUGMALARI -->
+  <section id="screen-student-play" class="screen">
+    <div class="card" style="max-width:540px; margin:0 auto; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <span id="student-identity" style="font-weight:800; font-size:1.12rem;">👤 O'yinchi</span>
+        <span id="student-score-badge" class="badge-pill">0 ball</span>
+      </div>
+      <div id="student-status-area"></div>
+    </div>
+  </section>
+
+  <!-- 7. ADMIN PANEL (0324) -->
+  <section id="screen-admin" class="screen">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2>🛠️ Admin Paneli (3 Bosqichli Baza)</h2>
+        <button class="btn btn-outline" onclick="goHome()">Chiqish</button>
+      </div>
+
+      <div class="note-box">
+        <b>Admin paneli:</b> Savollar va o'yinlar tarixi <code>localStorage</code> xotirasida doimiy saqlanadi. Faqat admin tozalashi mumkin.
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="switchAdminStageTab(0)">1-Bosqich (10 ta)</button>
+        <button class="btn btn-outline" onclick="switchAdminStageTab(1)">2-Bosqich (10 ta)</button>
+        <button class="btn btn-outline" onclick="switchAdminStageTab(2)">3-Bosqich (10 ta)</button>
+        <button class="btn btn-outline" onclick="resetDefaultStages()">🔄 30 ta savolni tiklash</button>
+      </div>
+
+      <h3 id="admin-stage-heading">1-Bosqich savollari</h3>
+      <div style="max-height:250px; overflow-y:auto; margin-bottom:20px;">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Savol</th><th>To'g'ri javob</th></tr></thead>
+          <tbody id="admin-q-list"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>📜 O'yinlar tarixi</h3>
+        <button class="btn btn-danger" onclick="clearGameHistory()">🗑️ Tarixni tozalash</button>
+      </div>
+      <div id="admin-history-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ADMIN PAROL MODALI -->
+<div id="admin-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); align-items:center; justify-content:center; z-index:99;">
+  <div class="card" style="width:340px; text-align:center;">
+    <h3>🔐 Admin kirishi</h3>
+    <p class="sub">Parolni kiriting:</p>
+    <input type="password" id="admin-pass-input" placeholder="••••" maxlength="10" style="text-align:center; font-size:1.3rem; letter-spacing:4px;">
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeAdminModal()">Bekor qilish</button>
+      <button class="btn" style="flex:1;" onclick="verifyAdmin()">Kirish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PASS = "0324";
+const QUESTION_DURATION = 25; // 25 sekund
+const MAX_DEVICES_LIMIT = 50; // Maksimal 50 ta telefon
+
+// Chiroyli va zamonaviy avatarlar to'plami (15 ta)
+const AVATARS = [
+  "🦁","🐯","🐺","🦊","🦄",
+  "🐶","🦅","🐼","🐨","👑",
+  "🐥","🔥","🐰","🚀","🐭"
+].map(a => a === "Ko" ? "🐨" : a);
+
+// YANGI SHAKLLAR: 💙 🤍 ❤️ 🖤
+const SHAPES = ["💙", "🤍", "❤️", "🖤"];
+const LETTERS = ["A", "B", "C", "D"];
+
+const STAGE_NAMES = [
+  "1-BOSQICH: Informatika Asoslari",
+  "2-BOSQICH: Tarmoqlar va Internet",
+  "3-BOSQICH: Dasturlash va Algoritmlar"
+];
+
+const DEFAULT_STAGES = [
+  [
+    { q: "1 Kilobayt (KB) necha baytga teng?", opts: ["1000 bayt", "1024 bayt", "512 bayt", "2048 bayt"], ans: 1 },
+    { q: "Kompyuterning 'miyasi' deb ataladigan asosiy qurilma qaysi?", opts: ["Monitor", "Qattiq disk (HDD)", "Protsessor (CPU)", "Tezkor xotira (RAM)"], ans: 2 },
+    { q: "Ikkilik sanoq sistemasida qaysi raqamlardan foydalaniladi?", opts: ["1 va 2", "0 va 1", "0 dan 9 gacha", "0 va 8"], ans: 1 },
+    { q: "Qaysi biri kiritish (input) qurilmasi hisoblanadi?", opts: ["Printer", "Monitor", "Klaviatura", "Kolonka"], ans: 2 },
+    { q: "1 Bayt necha bitdan tashkil topgan?", opts: ["4 bit", "8 bit", "16 bit", "32 bit"], ans: 1 },
+    { q: "Kompyuter o'chirilganda ma'lumotlari o'chib ketadigan xotira qaysi?", opts: ["SSD disk", "Tezkor xotira (RAM)", "Flesh-xotira", "DVD disk"], ans: 1 },
+    { q: "Operatsion tizimga misol keltiring:", opts: ["Microsoft Word", "Google Chrome", "Linux", "Adobe Photoshop"], ans: 2 },
+    { q: "O'nlik sanoq sistemasidagi 5 soni ikkilikda qanday yoziladi?", opts: ["101", "110", "111", "100"], ans: 0 },
+    { q: "Qaysi tugma katta harflar rejimini yoqadi?", opts: ["Tab", "Shift", "Caps Lock", "Alt"], ans: 2 },
+    { q: "Fayl kengaytmasi '.xlsx' qaysi dasturga tegishli?", opts: ["Microsoft Word", "Microsoft Excel", "PowerPoint", "Paint"], ans: 1 }
+  ],
+  [
+    { q: "IP-manzil nima?", opts: ["Tarmoqdagi qurilmaning noyob manzili", "Protsessor chastotasi", "Fayl hajmi", "Antivirus kodi"], ans: 0 },
+    { q: "WWW qisqartmasining to'liq ma'nosi nima?", opts: ["World Wide Web", "Web World Window", "Wide Wireless Web", "World Web Work"], ans: 0 },
+    { q: "Qaysi qurilma lokal tarmoqlarni Internetga ulaydi?", opts: ["Skaner", "Router (Marshrutizator)", "Plotter", "Proyektor"], ans: 1 },
+    { q: "HTTPS protokolidagi 'S' harfi nimani anglatadi?", opts: ["Speed (Tezlik)", "Secure (Xavfsiz)", "System (Tizim)", "Server"], ans: 1 },
+    { q: "DNS serverning asosiy vazifasi nima?", opts: ["Domen nomlarini IP-manzilga aylantirish", "Kompyuterni sovutish", "Viruslarni o'chirish", "Matn terish"], ans: 0 },
+    { q: "Mahalliy kompyuter tarmog'i qisqartmasi qaysi?", opts: ["WAN", "LAN", "MAN", "PAN"], ans: 1 },
+    { q: "Fishing (Phishing) hujumi nima?", opts: ["Soxta saytlar orqali parol o'g'irlash", "Tarmoq kabelini uzish", "Tez internet ulanishi", "Diskni tozalash"], ans: 0 },
+    { q: "Veb-sahifalarni ko'rish uchun mo'ljallangan dastur nima deyiladi?", opts: ["Kompilyator", "Brauzer", "Arxivator", "Drayver"], ans: 1 },
+    { q: "Wi-Fi texnologiyasi ma'lumotlarni nima orqali uzatadi?", opts: ["Optik tola", "Radio to'lqinlar", "Mis kabel", "USB sim"], ans: 1 },
+    { q: "Bulutli texnologiya (Cloud) ga misol qaysi?", opts: ["Google Drive", "Kalkulyator", "BIOS", "Notepad"], ans: 0 }
+  ],
+  [
+    { q: "HTML nima uchun ishlatiladi?", opts: ["Veb-sahifalar tuzilmasini yaratish uchun", "Kompyuterni virusdan tozalash uchun", "Video montaj qilish uchun", "Operatsion tizim o'rnatish uchun"], ans: 0 },
+    { q: "Python dasturlash tilida ekranga matn chiqarish funksiyasi qaysi?", opts: ["echo()", "print()", "write()", "console()"], ans: 1 },
+    { q: "Takrorlanuvchi jarayonlarni bajaruvchi algoritm tuzilmasi nima deyiladi?", opts: ["Chiziqli", "Tarmoqlanuvchi", "Takrorlanuvchi (Sikl)", "Matritsali"], ans: 2 },
+    { q: "CSS nima uchun xizmat qiladi?", opts: ["Ma'lumotlar bazasini boshqarish", "Veb-sahifaga dizayn va stil berish", "Server yaratish", "Tarmoqni himoyalash"], ans: 1 },
+    { q: "Dasturlashda mantiqiy (Boolean) tur qaysi qiymatlarni oladi?", opts: ["1 dan 10 gacha", "True va False", "A va B", "0 va 255"], ans: 1 },
+    { q: "Python'da izoh (kommentariya) qaysi belgi bilan boshlanadi?", opts: ["//", "#", "/*", "--"], ans: 1 },
+    { q: "Algoritmning natija berish xossasi nima deyiladi?", opts: ["Diskretlik", "Natijaviylik", "Ommaviylik", "Aniqlik"], ans: 1 },
+    { q: "SQL tili nima bilan ishlash uchun mo'ljallangan?", opts: ["Grafika chizish", "Ma'lumotlar bazasi (DB)", "Ovoz yozish", "O'yin fizikasi"], ans: 1 },
+    { q: "Dastur kodidagi xatolarni topish va tuzatish jarayoni nima?", opts: ["Debugging", "Rendering", "Hosting", "Formatting"], ans: 0 },
+    { q: "JavaScript qayerda asosiy til sifatida ishlaydi?", opts: ["Faqat printerlarda", "Veb-brauzerlarda", "BIOS ichida", "Protsessor keshida"], ans: 1 }
+  ]
+];
+
+// --- RAM XOTIRA (HECH NARSA O'CHIB KETMAYDI, LOCALSTORAGE BILAN DOIMIY SINXRON) ---
+let RAM_STATE = {
+  role: localStorage.getItem("iq_role_v3") || null,
+  room: JSON.parse(localStorage.getItem("iq_room_v3") || "null"),
+  studentId: localStorage.getItem("iq_student_id_v3") || null,
+  activePin: localStorage.getItem("iq_active_pin_v3") || null,
+  selectedAvatar: localStorage.getItem("iq_avatar_v3") || AVATARS[0]
+};
+
+const channel = new BroadcastChannel("infoquiz_ultra_v3");
+let cloudPollTimer = null;
+let cloudEventSource = null;
+let hostTimerInterval = null;
+let currentAdminStage = 0;
+
+// --- 4 FASL EFFEKTLARI ---
+let currentSeason = localStorage.getItem("infoquiz_season") || "winter";
+let particles = [];
+const SEASON_CONFIG = {
+  winter: {
+    symbols: ["❄️", "❅", "❆", "•"],
+    colors: ["#ffffff", "#bae6fd", "#e0f2fe"],
+    treesHTML: `<div class="tree-cluster"><span class="fir-tree">🌲</span><span class="fir-tree small">🎄</span><span class="snowman-fig">⛄</span></div><div class="tree-cluster"><span class="fir-tree small">🎄</span><span class="fir-tree">🌲</span><span class="fir-tree small">🎄</span></div>`,
+    groundHTML: `<span>❄️</span><span>❅</span><span>❆</span><span>❄️</span><span>❅</span><span>❆</span><span>❄️</span><span>❅</span>`
+  },
+  spring: {
+    symbols: ["🌸", "🌺", "🍃", "❄️"],
+    colors: ["#fbcfe8", "#f9a8d4", "#a7f3d0"],
+    treesHTML: `<div class="tree-cluster"><span class="fir-tree">🌸</span><span class="fir-tree small">🌲</span><span class="snowman-fig">🌷</span></div><div class="tree-cluster"><span class="fir-tree small">🌳</span><span class="fir-tree">🌸</span><span class="fir-tree small">🌲</span></div>`,
+    groundHTML: `<span>🌷</span><span>🌸</span><span>🌼</span><span>🍀</span><span>🌸</span><span>🌷</span><span>🌼</span><span>🍀</span>`
+  },
+  summer: {
+    symbols: ["✨", "☀️", "🍃", "❄️"],
+    colors: ["#fde68a", "#fef08a", "#6ee7b7"],
+    treesHTML: `<div class="tree-cluster"><span class="fir-tree">🌴</span><span class="fir-tree small">🌲</span><span class="snowman-fig">🌻</span></div><div class="tree-cluster"><span class="fir-tree small">🌳</span><span class="fir-tree">🌴</span><span class="fir-tree small">🌲</span></div>`,
+    groundHTML: `<span>🌻</span><span>🌿</span><span>🌼</span><span>☀️</span><span>🌿</span><span>🌻</span><span>🌼</span><span>🌿</span>`
+  },
+  autumn: {
+    symbols: ["🍂", "🍁", "🍃", "❄️"],
+    colors: ["#fdba74", "#fb923c", "#fcd34d"],
+    treesHTML: `<div class="tree-cluster"><span class="fir-tree">🍁</span><span class="fir-tree small">🌲</span><span class="snowman-fig">🍂</span></div><div class="tree-cluster"><span class="fir-tree small">🍂</span><span class="fir-tree">🍁</span><span class="fir-tree small">🌲</span></div>`,
+    groundHTML: `<span>🍂</span><span>🍁</span><span>🍄</span><span>🍂</span><span>🍁</span><span>🌾</span><span>🍂</span><span>🍁</span>`
+  }
+};
+
+function setSeason(season) {
+  currentSeason = season;
+  localStorage.setItem("infoquiz_season", season);
+  document.body.setAttribute("data-season", season);
+  document.querySelectorAll(".season-btn").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-s") === season));
+  const cfg = SEASON_CONFIG[season];
+  document.getElementById("trees-row").innerHTML = cfg.treesHTML;
+  document.getElementById("ground-flakes").innerHTML = cfg.groundHTML;
+  initSeasonParticles();
+}
+
+function initSeasonParticles() {
+  const canvas = document.getElementById("season-canvas");
+  if (!canvas) return;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const cfg = SEASON_CONFIG[currentSeason];
+  particles = Array.from({ length: 60 }, () => ({
+    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+    size: Math.random() * 14 + 10, speedY: Math.random() * 1.3 + 0.5,
+    speedX: (Math.random() - 0.5) * 0.8,
+    symbol: cfg.symbols[Math.floor(Math.random() * cfg.symbols.length)],
+    color: cfg.colors[Math.floor(Math.random() * cfg.colors.length)],
+    opacity: Math.random() * 0.65 + 0.3
+  }));
+}
+
+function animateSeasonCanvas() {
+  const canvas = document.getElementById("season-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    ctx.save(); ctx.globalAlpha = p.opacity; ctx.fillStyle = p.color;
+    ctx.font = `${p.size}px sans-serif`; ctx.fillText(p.symbol, p.x, p.y); ctx.restore();
+    p.y += p.speedY; p.x += p.speedX + Math.sin(p.y * 0.015) * 0.3;
+    if (p.y > canvas.height + 20) { p.y = -15; p.x = Math.random() * canvas.width; }
+    if (p.x > canvas.width) p.x = 0; if (p.x < 0) p.x = canvas.width;
+  });
+  requestAnimationFrame(animateSeasonCanvas);
+}
+window.addEventListener("resize", () => {
+  const canvas = document.getElementById("season-canvas");
+  if (canvas) { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+});
+
+// --- BULUTLI HTTP SINXRONIZATSIYA (NTFY.SH — 50 TAGACHA TELEFON UCHUN) ---
+function getCloudTopic(pin) {
+  return `infoquiz_uz_ultra_2026_${String(pin).trim()}`;
+}
+
+async function publishCloudMessage(pin, payload) {
+  if (!navigator.onLine || !pin) return;
+  try {
+    await fetch(`https://ntfy.sh/${getCloudTopic(pin)}`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+      headers: { "Content-Type": "text/plain" }
+    });
+  } catch (e) {}
+}
+
+function subscribeToCloud(pin) {
+  if (cloudEventSource) {
+    try { cloudEventSource.close(); } catch (e) {}
+    cloudEventSource = null;
+  }
+  const badge = document.getElementById("net-sync-badge");
+  if (!navigator.onLine) {
+    if (badge) { badge.style.color = "#f59e0b"; badge.textContent = "💾 Oflayn RAM rejim (Lokal)"; }
+    return;
+  }
+  try {
+    cloudEventSource = new EventSource(`https://ntfy.sh/${getCloudTopic(pin)}/sse`);
+    cloudEventSource.onopen = () => {
+      if (badge) {
+        badge.style.color = "#34d399";
+        badge.textContent = `✅ Bulutli tarmoq faol: [${pin}] (50 tagacha telefon)`;
+      }
+    };
+    cloudEventSource.onmessage = (event) => {
+      try {
+        const wrapper = JSON.parse(event.data);
+        if (!wrapper.message) return;
+        const msg = JSON.parse(wrapper.message);
+        handleIncomingSyncMessage(msg);
+      } catch (e) {}
+    };
+    cloudEventSource.onerror = () => {
+      if (badge) {
+        badge.style.color = "#fbbf24";
+        badge.textContent = `🔄 Qayta ulanilmoqda... (RAM xotira saqlanadi)`;
+      }
+    };
+  } catch (e) {}
+}
+
+function handleIncomingSyncMessage(msg) {
+  if (!msg) return;
+  if (RAM_STATE.role === "host" && RAM_STATE.room) {
+    if (msg.type === "join_request" && msg.pin === RAM_STATE.room.pin) {
+      if (RAM_STATE.room.status !== "lobby") return;
+      const count = Object.keys(RAM_STATE.room.players).length;
+      if (count >= RAM_STATE.room.maxPlayers) return;
+      RAM_STATE.room.players[msg.playerId] = msg.player;
+      saveAndBroadcastRoom(RAM_STATE.room);
+      syncUI();
+    } else if (msg.type === "answer_submit" && msg.pin === RAM_STATE.room.pin) {
+      handleAnswerLogic(RAM_STATE.room, msg.playerId, msg.choiceIdx);
+    }
+  } else if (RAM_STATE.role === "student") {
+    if (msg.type === "room_state" && msg.room && msg.room.pin === RAM_STATE.activePin) {
+      RAM_STATE.room = msg.room;
+      localStorage.setItem("iq_room_v3", JSON.stringify(msg.room));
+      syncUI();
+    }
+  }
+}
+
+function getStages() {
+  const saved = localStorage.getItem("infoquiz_stages_v3");
+  if (!saved) {
+    localStorage.setItem("infoquiz_stages_v3", JSON.stringify(DEFAULT_STAGES));
+    return DEFAULT_STAGES;
+  }
+  return JSON.parse(saved);
+}
+
+function saveAndBroadcastRoom(room) {
+  RAM_STATE.room = room;
+  RAM_STATE.activePin = room.pin;
+  localStorage.setItem("iq_room_v3", JSON.stringify(room));
+  localStorage.setItem("iq_active_pin_v3", room.pin);
+  channel.postMessage({ type: "room_state", room });
+  publishCloudMessage(room.pin, { type: "room_state", room });
+}
+
+channel.onmessage = (ev) => {
+  if (ev.data && ev.data.room) {
+    if (RAM_STATE.role === "student" && ev.data.room.pin === RAM_STATE.activePin) {
+      RAM_STATE.room = ev.data.room;
+      localStorage.setItem("iq_room_v3", JSON.stringify(ev.data.room));
+      syncUI();
+    } else if (RAM_STATE.role === "host") {
+      syncUI();
+    }
+  }
+};
+
+window.addEventListener("storage", (ev) => {
+  if (ev.key === "iq_room_v3" && ev.newValue) {
+    const r = JSON.parse(ev.newValue);
+    if (RAM_STATE.role === "student" && r.pin === RAM_STATE.activePin) {
+      RAM_STATE.room = r;
+    }
+    syncUI();
+  }
+});
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function goHome() {
+  clearInterval(hostTimerInterval);
+  stopConfetti();
+  showScreen("screen-home");
+}
+
+// --- MONITOR (RAHBAR) ---
+function initHostSetup() {
+  RAM_STATE.role = "host";
+  localStorage.setItem("iq_role_v3", "host");
+  updateAdminBtnVisibility();
+  // RAM da eski xona bo'lsa o'sha saqlanadi (hech narsa o'chib ketmaydi!)
+  if (!RAM_STATE.room || !RAM_STATE.room.pin) {
+    const maxP = Math.min(MAX_DEVICES_LIMIT, parseInt(document.getElementById("max-players-select")?.value) || MAX_DEVICES_LIMIT);
+    RAM_STATE.room = createNewRoomObject(maxP);
+    saveAndBroadcastRoom(RAM_STATE.room);
+  }
+  subscribeToCloud(RAM_STATE.room.pin);
+  if (RAM_STATE.room.status === "question") startHostCountdown();
+  syncUI();
+}
+
+function createNewRoomObject(maxP) {
+  return {
+    pin: Math.floor(1000 + Math.random() * 9000).toString(),
+    maxPlayers: maxP,
+    status: "lobby",
+    stageIndex: 0,
+    qIndex: 0,
+    qStartTime: 0,
+    players: {},
+    stages: getStages()
+  };
+}
+
+function regenerateRoomPin() {
+  if (RAM_STATE.room && Object.keys(RAM_STATE.room.players).length > 0) {
+    if (!confirm("Yangi xona (PIN) yaratilsa, eski xona o'rniga yangisi ochiladi. Davom etasizmi?")) return;
+  }
+  stopConfetti();
+  const maxP = Math.min(MAX_DEVICES_LIMIT, parseInt(document.getElementById("max-players-select").value) || MAX_DEVICES_LIMIT);
+  const room = createNewRoomObject(maxP);
+  saveAndBroadcastRoom(room);
+  subscribeToCloud(room.pin);
+  syncUI();
+}
+
+function updateMaxPlayers() {
+  if (!RAM_STATE.room) return;
+  RAM_STATE.room.maxPlayers = Math.min(MAX_DEVICES_LIMIT, parseInt(document.getElementById("max-players-select").value) || MAX_DEVICES_LIMIT);
+  saveAndBroadcastRoom(RAM_STATE.room);
+  syncUI();
+}
+
+function startQuizGame() {
+  const room = RAM_STATE.room;
+  if (!room) return;
+  if (Object.keys(room.players).length === 0) {
+    alert("Kamida 1 nafar o'quvchi parol orqali kirishi kerak!");
+    return;
+  }
+  room.stages = getStages();
+  room.stageIndex = 0;
+  room.qIndex = 0;
+  launchQuestion(room);
+}
+
+function launchQuestion(room) {
+  room.status = "question";
+  room.qStartTime = Date.now();
+  Object.values(room.players).forEach(p => {
+    p.lastAnswer = null;
+    p.lastPoints = 0;
+    p.answeredAt = null;
+  });
+  saveAndBroadcastRoom(room);
+  startHostCountdown();
+  syncUI();
+}
+
+function startHostCountdown() {
+  clearInterval(hostTimerInterval);
+  hostTimerInterval = setInterval(() => {
+    const room = RAM_STATE.room;
+    if (!room || room.status !== "question") { clearInterval(hostTimerInterval); return; }
+    const elapsed = (Date.now() - room.qStartTime) / 1000;
+    const left = Math.max(0, Math.ceil(QUESTION_DURATION - elapsed));
+    const timerEl = document.getElementById("host-timer");
+    if (timerEl) {
+      timerEl.textContent = left;
+      timerEl.classList.toggle("urgent", left <= 5);
+    }
+    const totalP = Object.keys(room.players).length;
+    const answeredP = Object.values(room.players).filter(p => p.lastAnswer !== null).length;
+    if (left <= 0 || (totalP > 0 && answeredP >= totalP)) {
+      clearInterval(hostTimerInterval);
+      finishCurrentQuestion();
+    }
+  }, 200);
+}
+
+function finishCurrentQuestion() {
+  const room = RAM_STATE.room;
+  if (!room || room.status !== "question") return;
+  room.status = "question_review";
+  saveAndBroadcastRoom(room);
+  syncUI();
+}
+
+function showLeaderboardScreen() {
+  const room = RAM_STATE.room;
+  if (!room) return;
+  const stageQuestions = room.stages[room.stageIndex];
+  if (room.qIndex + 1 >= stageQuestions.length) {
+    if (room.stageIndex + 1 >= room.stages.length) {
+      room.status = "finished";
+      saveToHistory(room);
+    } else {
+      room.status = "stage_complete";
+    }
+  } else {
+    room.status = "leaderboard";
+  }
+  saveAndBroadcastRoom(room);
+  syncUI();
+}
+
+function nextStepByHost() {
+  const room = RAM_STATE.room;
+  if (!room) return;
+  const stageQuestions = room.stages[room.stageIndex];
+  if (room.qIndex + 1 < stageQuestions.length) {
+    room.qIndex += 1;
+    launchQuestion(room);
+  } else if (room.stageIndex + 1 < room.stages.length) {
+    room.stageIndex += 1;
+    room.qIndex = 0;
+    launchQuestion(room);
+  }
+}
+
+function saveToHistory(room) {
+  const history = JSON.parse(localStorage.getItem("infoquiz_history_v3") || "[]");
+  const sorted = Object.values(room.players).sort((a, b) => b.score - a.score);
+  const top3Str = sorted.slice(0, 3).map((p, i) => `${i + 1}) ${p.avatar} ${p.name} (${p.score})`).join(" | ");
+  history.unshift({
+    date: new Date().toLocaleString("uz-UZ"),
+    pin: room.pin,
+    playersCount: sorted.length,
+    top3: top3Str || "—"
+  });
+  localStorage.setItem("infoquiz_history_v3", JSON.stringify(history));
+}
+
+// --- O'QUVCHI (TELEFON) ---
+function initStudentJoin() {
+  RAM_STATE.role = "student";
+  localStorage.setItem("iq_role_v3", "student");
+  sessionStorage.removeItem("iq_host_unlocked");
+  updateAdminBtnVisibility();
+  const grid = document.getElementById("avatar-selector");
+  grid.innerHTML = AVATARS.map(av =>
+    `<div class="avatar-opt ${av === RAM_STATE.selectedAvatar ? 'selected' : ''}" onclick="selectAvatar('${av}', this)">${av}</div>`
+  ).join("");
+  document.getElementById("join-sync-status").textContent = "";
+  showScreen("screen-student-join");
+}
+
+function selectAvatar(av, el) {
+  RAM_STATE.selectedAvatar = av;
+  localStorage.setItem("iq_avatar_v3", av);
+  document.querySelectorAll(".avatar-opt").forEach(d => d.classList.remove("selected"));
+  el.classList.add("selected");
+}
+
+async function submitStudentJoin() {
+  const pin = document.getElementById("join-pin").value.trim().replace(/\s+/g, "");
+  const nick = document.getElementById("join-nickname").value.trim();
+  const statusEl = document.getElementById("join-sync-status");
+
+  if (!pin || pin.length < 4) { alert("4 xonali PIN kodni to'liq kiriting!"); return; }
+  if (!nick) { alert("Iltimos, nikname kiriting!"); return; }
+
+  const playerId = RAM_STATE.studentId || ("stu_" + Date.now() + "_" + Math.floor(Math.random() * 10000));
+  RAM_STATE.studentId = playerId;
+  RAM_STATE.activePin = pin;
+  localStorage.setItem("iq_student_id_v3", playerId);
+  localStorage.setItem("iq_active_pin_v3", pin);
+
+  const playerObj = {
+    name: nick,
+    avatar: RAM_STATE.selectedAvatar,
+    score: 0,
+    lastAnswer: null,
+    lastPoints: 0,
+    answeredAt: null
+  };
+
+  // 1. Agar bitta qurilmadagi lokal tab bo'lsa darhol kiradi
+  const localRoom = JSON.parse(localStorage.getItem("iq_room_v3") || "null");
+  if (localRoom && localRoom.pin === pin) {
+    if (!localRoom.players[playerId]) {
+      if (Object.keys(localRoom.players).length >= localRoom.maxPlayers) {
+        alert(`Xona to'lgan! Maksimal: ${localRoom.maxPlayers}`); return;
+      }
+      localRoom.players[playerId] = playerObj;
+      saveAndBroadcastRoom(localRoom);
+    }
+    RAM_STATE.room = localRoom;
+    showScreen("screen-student-play");
+    syncUI();
+    return;
+  }
+
+  // 2. Boshqa telefon (50 tagacha qurilma) — HTTP bulutli kanal orqali ulanish
+  statusEl.style.color = "#fbbf24";
+  statusEl.textContent = "⏳ Xonaga ulanilmoqda...";
+  subscribeToCloud(pin);
+
+  await publishCloudMessage(pin, {
+    type: "join_request",
+    pin: pin,
+    playerId: playerId,
+    player: playerObj
+  });
+
+  // O'quvchi darhol kutish oynasiga o'tadi va RAM'da saqlanadi
+  RAM_STATE.room = RAM_STATE.room && RAM_STATE.room.pin === pin ? RAM_STATE.room : {
+    pin: pin,
+    status: "lobby",
+    stageIndex: 0,
+    qIndex: 0,
+    players: { [playerId]: playerObj },
+    stages: getStages()
+  };
+  localStorage.setItem("iq_room_v3", JSON.stringify(RAM_STATE.room));
+  statusEl.textContent = "";
+  showScreen("screen-student-play");
+  syncUI();
+}
+
+function handleAnswerLogic(room, playerId, choiceIdx) {
+  if (!room || room.status !== "question" || !playerId || !room.players[playerId]) return;
+  const player = room.players[playerId];
+  if (player.lastAnswer !== null) return;
+
+  const elapsedSec = (Date.now() - room.qStartTime) / 1000;
+  if (elapsedSec > QUESTION_DURATION) return;
+
+  const q = room.stages[room.stageIndex][room.qIndex];
+  const isCorrect = (choiceIdx === q.ans);
+  let pts = 0;
+
+  if (isCorrect) {
+    if (elapsedSec <= 3.0) {
+      pts = 1000;
+    } else {
+      const ratio = Math.max(0, (QUESTION_DURATION - elapsedSec) / (QUESTION_DURATION - 3));
+      pts = Math.round(300 + 700 * ratio);
+    }
+  }
+
+  player.lastAnswer = choiceIdx;
+  player.lastPoints = pts;
+  player.answeredAt = elapsedSec.toFixed(2);
+  player.score += pts;
+
+  saveAndBroadcastRoom(room);
+  syncUI();
+}
+
+async function submitStudentAnswer(choiceIdx) {
+  const room = RAM_STATE.room;
+  const pid = RAM_STATE.studentId;
+  if (!room || room.status !== "question" || !pid) return;
+
+  if (room.players[pid] && room.players[pid].lastAnswer !== null) return;
+  if (room.players[pid]) {
+    room.players[pid].lastAnswer = choiceIdx; // Darhol telefon ekranida qulflaymiz
+    localStorage.setItem("iq_room_v3", JSON.stringify(room));
+  }
+  syncUI();
+
+  // Monitor qurilmasiga HTTP bulutli kanal orqali yuboramiz
+  await publishCloudMessage(RAM_STATE.activePin, {
+    type: "answer_submit",
+    pin: RAM_STATE.activePin,
+    playerId: pid,
+    choiceIdx: choiceIdx
+  });
+
+  // Lokal tab sinovi uchun ham ishlaydi
+  const localRoom = JSON.parse(localStorage.getItem("iq_room_v3") || "null");
+  if (localRoom && localRoom.pin === RAM_STATE.activePin && RAM_STATE.role === "host") {
+    handleAnswerLogic(localRoom, pid, choiceIdx);
+  }
+}
+
+function syncUI() {
+  const room = RAM_STATE.room;
+  if (!room) return;
+
+  if (RAM_STATE.role === "host") {
+    if (room.status === "lobby") {
+      showScreen("screen-host-lobby");
+      document.getElementById("host-pin-display").textContent = room.pin;
+      const list = Object.values(room.players);
+      document.getElementById("player-count-badge").textContent = `${list.length} / ${room.maxPlayers}`;
+      document.getElementById("host-players-list").innerHTML = list.length
+        ? list.map(p => `<div class="player-chip">${p.avatar} ${escapeHtml(p.name)}</div>`).join("")
+        : `<span style="color:var(--muted);">O'quvchilar parol terib kirishi kutilmoqda...</span>`;
+    } else if (room.status === "question" || room.status === "question_review") {
+      showScreen("screen-host-question");
+      const stageQs = room.stages[room.stageIndex];
+      const q = stageQs[room.qIndex];
+
+      document.getElementById("host-stage-badge").textContent = STAGE_NAMES[room.stageIndex];
+      document.getElementById("q-progress").textContent = `Savol ${room.qIndex + 1} / ${stageQs.length}`;
+      document.getElementById("host-q-text").textContent = q.q;
+
+      const totalP = Object.keys(room.players).length;
+      const answeredP = Object.values(room.players).filter(p => p.lastAnswer !== null).length;
+      document.getElementById("answered-counter").textContent = `Javob berdi: ${answeredP} / ${totalP}`;
+
+      const isReview = (room.status === "question_review");
+      if (isReview) document.getElementById("host-timer").textContent = "0";
+
+      q.opts.forEach((optText, idx) => {
+        const el = document.getElementById(`mon-opt-${idx}`);
+        el.innerHTML = `<span class="shape-badge">${SHAPES[idx]}</span> <span>${LETTERS[idx]}. ${escapeHtml(optText)}</span>`;
+        el.classList.remove("correct-highlight", "dimmed");
+        if (isReview) {
+          if (idx === q.ans) el.classList.add("correct-highlight");
+          else el.classList.add("dimmed");
+        }
+      });
+
+      const actionsEl = document.getElementById("host-question-actions");
+      actionsEl.innerHTML = isReview
+        ? `<button class="btn btn-success" onclick="showLeaderboardScreen()">📊 Reytingni ko'rish</button>`
+        : `<button class="btn btn-outline" onclick="finishCurrentQuestion()">⏹️ Vaqtni to'xtatish</button>`;
+    } else if (["leaderboard", "stage_complete", "finished"].includes(room.status)) {
+      showScreen("screen-host-leaderboard");
+      const isFinished = (room.status === "finished");
+      const isStageDone = (room.status === "stage_complete");
+      const sorted = Object.values(room.players).sort((a, b) => b.score - a.score);
+
+      document.getElementById("lb-stage-badge").textContent = STAGE_NAMES[room.stageIndex];
+      const podiumEl = document.getElementById("final-podium-container");
+
+      if (isFinished) {
+        document.getElementById("leaderboard-title").textContent = "🏆 YAKUNIY G'OLIBLAR — TOP 3!";
+        document.getElementById("leaderboard-sub").textContent = "Barcha 3 bosqich (30 ta savol) yakunlandi!";
+        podiumEl.style.display = "block";
+        podiumEl.innerHTML = renderTop3Podium(sorted);
+        startConfetti();
+      } else if (isStageDone) {
+        document.getElementById("leaderboard-title").textContent = `🎯 ${room.stageIndex + 1}-Bosqich Yakunlandi!`;
+        document.getElementById("leaderboard-sub").textContent = `Rahbar tayyor bo'lganda ${room.stageIndex + 2}-bosqichni boshlaydi.`;
+        podiumEl.style.display = "none";
+      } else {
+        document.getElementById("leaderboard-title").textContent = `📊 ${room.stageIndex + 1}-Bosqich | ${room.qIndex + 1}-savol natijasi`;
+        document.getElementById("leaderboard-sub").textContent = "Keyingi savolga rahbar o'tkazadi.";
+        podiumEl.style.display = "none";
+      }
+
+      const displayList = isFinished ? sorted.slice(0, 3) : sorted;
+      document.getElementById("host-rank-list").innerHTML = displayList.map((p, idx) => {
+        const topClass = idx === 0 ? "top1" : idx === 1 ? "top2" : idx === 2 ? "top3" : "";
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+        const gain = (!isFinished && p.lastPoints > 0) ? ` <span style="color:#34d399; font-size:0.9rem;">(+${p.lastPoints})</span>` : "";
+        return `
+          <div class="rank-item ${topClass}">
+            <div style="font-size:1.12rem; font-weight:800;">${medal} ${p.avatar} ${escapeHtml(p.name)}</div>
+            <div style="font-size:1.18rem; font-weight:900; color:var(--accent);">${p.score} ball${gain}</div>
+          </div>`;
+      }).join("");
+
+      const lbActions = document.getElementById("leaderboard-actions");
+      if (isFinished) lbActions.innerHTML = `<button class="btn" onclick="regenerateRoomPin()">🔄 Yangi o'yin ochish</button>`;
+      else if (isStageDone) lbActions.innerHTML = `<button class="btn btn-success" onclick="nextStepByHost()">🚀 ${room.stageIndex + 2}-Bosqichni boshlash</button>`;
+      else lbActions.innerHTML = `<button class="btn btn-success" onclick="nextStepByHost()">➡️ Keyingi savol (${room.qIndex + 2}/10)</button>`;
+    }
+  }
+
+  if (RAM_STATE.role === "student" && RAM_STATE.studentId && room.players && room.players[RAM_STATE.studentId]) {
+    showScreen("screen-student-play");
+    const me = room.players[RAM_STATE.studentId];
+    document.getElementById("student-identity").textContent = `${me.avatar} ${me.name}`;
+    document.getElementById("student-score-badge").textContent = `${me.score} ball`;
+
+    const area = document.getElementById("student-status-area");
+    if (room.status === "lobby") {
+      area.innerHTML = `
+        <div style="padding:36px 10px;">
+          <div style="font-size:4rem; margin-bottom:10px;">${me.avatar}</div>
+          <h3>Siz xonadasiz! (PIN: ${room.pin})</h3>
+          <p class="sub">Rahbar 1-bosqichni boshlashini kuting. Sahifa yangilansa ham o'yindan chiqib ketmaysiz.</p>
+        </div>`;
+    } else if (room.status === "question") {
+      if (me.lastAnswer === null) {
+        area.innerHTML = `
+          <div style="margin-bottom:12px;"><span class="stage-pill">${room.stageIndex + 1}-Bosqich • ${room.qIndex + 1}-savol (25 sek)</span></div>
+          <div class="keypad-grid">
+            <button class="key-btn key-A" onclick="submitStudentAnswer(0)">💙</button>
+            <button class="key-btn key-B" onclick="submitStudentAnswer(1)">🤍</button>
+            <button class="key-btn key-C" onclick="submitStudentAnswer(2)">❤️</button>
+            <button class="key-btn key-D" onclick="submitStudentAnswer(3)">🖤</button>
+          </div>`;
+      } else {
+        area.innerHTML = `
+          <div style="padding:40px 10px;">
+            <div style="font-size:3.8rem; margin-bottom:10px;">🔒</div>
+            <h3>Javobingiz qulflandi: ${SHAPES[me.lastAnswer]}</h3>
+            <p class="sub">Boshqalar javob berib bo'lishini kuting...</p>
+          </div>`;
+      }
+    } else if (["question_review", "leaderboard", "stage_complete"].includes(room.status)) {
+      const q = room.stages[room.stageIndex][room.qIndex];
+      const correct = (me.lastAnswer === q.ans);
+      area.innerHTML = `
+        <div style="padding:32px 10px;">
+          <div style="font-size:3.6rem; margin-bottom:10px;">${correct ? "✅" : "❌"}</div>
+          <h3>${correct ? `To'g'ri! +${me.lastPoints} ball` : "Noto'g'ri yoki vaqt tugadi!"}</h3>
+          <p class="sub">Reytingni katta monitordan kuzating.</p>
+        </div>`;
+    } else if (room.status === "finished") {
+      const sorted = Object.values(room.players).sort((a, b) => b.score - a.score);
+      const myRank = sorted.findIndex(p => p.name === me.name && p.score === me.score) + 1;
+      area.innerHTML = `
+        <div style="padding:32px 10px;">
+          <div style="font-size:3.8rem; margin-bottom:10px;">${myRank <= 3 ? "🏆" : "🎖️"}</div>
+          <h3>${myRank <= 3 ? "TABRIKLAYMIZ! SIZ TOP-3 G'OLIBSIZ!" : "O'yin yakunlandi!"}</h3>
+          <p style="font-size:1.2rem; margin:12px 0;">Sizning o'rningiz: <b>${myRank}-o'rin</b> (${me.score} ball)</p>
+        </div>`;
+    }
+  }
+}
+
+function renderTop3Podium(sorted) {
+  const p1 = sorted[0], p2 = sorted[1], p3 = sorted[2];
+  return `
+    <div class="podium-wrap">
+      ${p2 ? `<div class="podium-col"><div class="podium-avatar">${p2.avatar}</div><div class="podium-name">${escapeHtml(p2.name)}</div><div class="podium-score">${p2.score} ball</div><div class="podium-block podium-2">🥈 2</div></div>` : ""}
+      ${p1 ? `<div class="podium-col"><div class="podium-avatar">${p1.avatar}</div><div class="podium-name">${escapeHtml(p1.name)}</div><div class="podium-score">${p1.score} ball</div><div class="podium-block podium-1">🥇 1</div></div>` : ""}
+      ${p3 ? `<div class="podium-col"><div class="podium-avatar">${p3.avatar}</div><div class="podium-name">${escapeHtml(p3.name)}</div><div class="podium-score">${p3.score} ball</div><div class="podium-block podium-3">🥉 3</div></div>` : ""}
+    </div>`;
+}
+
+// --- RAHBAR VA ADMIN PANEL (0324) ---
+let authTarget = "admin"; // "host" yoki "admin"
+
+function updateAdminBtnVisibility() {
+  const btn = document.getElementById("header-admin-btn");
+  if (btn) {
+    btn.style.display = (RAM_STATE.role === "host") ? "inline-block" : "none";
+  }
+}
+
+function openHostAuthModal() {
+  // Agar allaqachon Rahbar sifatida kirgan bo'lsa qayta so'ramaydi
+  if (RAM_STATE.role === "host" && sessionStorage.getItem("iq_host_unlocked") === "1") {
+    initHostSetup();
+    return;
+  }
+  authTarget = "host";
+  document.getElementById("admin-pass-input").value = "";
+  document.getElementById("admin-modal").style.display = "flex";
+}
+
+function openAdminModal() {
+  if (RAM_STATE.role !== "host") return;
+  authTarget = "admin";
+  document.getElementById("admin-pass-input").value = "";
+  document.getElementById("admin-modal").style.display = "flex";
+}
+
+function closeAdminModal() {
+  document.getElementById("admin-modal").style.display = "none";
+}
+
+function verifyAdmin() {
+  if (document.getElementById("admin-pass-input").value === ADMIN_PASS) {
+    closeAdminModal();
+    if (authTarget === "host") {
+      sessionStorage.setItem("iq_host_unlocked", "1");
+      initHostSetup();
+    } else {
+      renderAdminPanel();
+      showScreen("screen-admin");
+    }
+  } else {
+    alert("Parol noto'g'ri!");
+  }
+}
+function switchAdminStageTab(idx) { currentAdminStage = idx; renderAdminPanel(); }
+function resetDefaultStages() {
+  localStorage.setItem("infoquiz_stages_v3", JSON.stringify(DEFAULT_STAGES));
+  renderAdminPanel(); alert("Barcha 30 ta savol tiklandi!");
+}
+function renderAdminPanel() {
+  const stages = getStages();
+  const qs = stages[currentAdminStage] || [];
+  document.getElementById("admin-stage-heading").textContent = `${STAGE_NAMES[currentAdminStage]} (${qs.length} ta savol)`;
+  document.getElementById("admin-q-list").innerHTML = qs.map((item, idx) => `
+    <tr><td>${idx + 1}</td><td>${escapeHtml(item.q)}</td><td>${LETTERS[item.ans]} (${SHAPES[item.ans]}) — ${escapeHtml(item.opts[item.ans])}</td></tr>
+  `).join("");
+  const history = JSON.parse(localStorage.getItem("infoquiz_history_v3") || "[]");
+  document.getElementById("admin-history-list").innerHTML = history.length
+    ? `<table class="admin-table"><thead><tr><th>Sana</th><th>PIN</th><th>O'yinchilar</th><th>Top-3 G'oliblar</th></tr></thead><tbody>${history.map(h => `<tr><td>${h.date}</td><td>${h.pin}</td><td>${h.playersCount}</td><td>${escapeHtml(h.top3)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="sub">O'yinlar tarixi bo'sh.</p>`;
+}
+function clearGameHistory() {
+  if (confirm("Barcha o'yinlar tarixi va joriy xonani tozalamoqchimisiz?")) {
+    localStorage.removeItem("infoquiz_history_v3");
+    localStorage.removeItem("iq_room_v3");
+    RAM_STATE.room = null;
+    renderAdminPanel();
+    alert("Tarix tozalandi!");
+  }
+}
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// --- KONFETTI ---
+let confettiAnim = null;
+function startConfetti() {
+  const canvas = document.getElementById("confetti-canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const pieces = Array.from({ length: 90 }, () => ({
+    x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+    r: Math.random() * 6 + 4, c: ["#f59e0b", "#38bdf8", "#10b981", "#f43f5e", "#a855f7"][Math.floor(Math.random() * 5)],
+    s: Math.random() * 3 + 2
+  }));
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      p.y += p.s; if (p.y > canvas.height) p.y = -10;
+    });
+    confettiAnim = requestAnimationFrame(draw);
+  }
+  cancelAnimationFrame(confettiAnim); draw();
+}
+function stopConfetti() {
+  cancelAnimationFrame(confettiAnim);
+  const canvas = document.getElementById("confetti-canvas");
+  if (canvas) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// SAHIFA YUKLANGANDA RAM XOTIRADAGI HOLATNI AVTOMATIK TIKLASH
+setSeason(currentSeason);
+animateSeasonCanvas();
+updateAdminBtnVisibility();
+if (RAM_STATE.role === "host" && RAM_STATE.room) {
+  subscribeToCloud(RAM_STATE.room.pin);
+  if (RAM_STATE.room.status === "question") startHostCountdown();
+  syncUI();
+} else if (RAM_STATE.role === "student" && RAM_STATE.activePin && RAM_STATE.room) {
+  subscribeToCloud(RAM_STATE.activePin);
+  syncUI();
+}
+</script>
+</body>
+</html>
